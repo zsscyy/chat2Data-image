@@ -1,0 +1,129 @@
+name: chat2data-services
+
+x-chat2data-common: &chat2data-common
+  image: ${CHAT2DATA_IMAGE:-chat2data-image:1.0}
+  working_dir: /home/chat2Data
+  volumes:
+    - ./chat2Data.env:/home/chat2Data/chat2Data.env:ro
+  networks:
+    - dev-network
+  restart: unless-stopped
+
+x-chat2data-env: &chat2data-env
+  CONF_NAME: /home/chat2Data/chat2DataT.conf
+  TARGET_CONF: /home/chat2Data/chat2Data.conf
+
+services:
+  chat2data-ollama:
+    image: crpi-l2mxiaa0yapq1c5e.cn-chengdu.personal.cr.aliyuncs.com/bite-dev-environment/dev-environment:1.0
+    container_name: chat2data-ollama
+    hostname: chat2data-ollama
+    entrypoint: ["/usr/local/bin/ollama"]
+    command: ["serve"]
+    user: "1001:1000"
+    environment:
+      HOME: /home/dev
+      OLLAMA_HOST: 0.0.0.0:11434
+      OLLAMA_KEEP_ALIVE: -1
+      OLLAMA_MODELS: /home/dev/.ollama/models
+    volumes:
+      - ./ollama/ollama:/usr/local/bin/ollama:ro
+      - ./ollama-lib:/usr/local/lib/ollama:ro
+      - ./ollama-data:/home/dev/.ollama
+    networks:
+      - dev-network
+    restart: unless-stopped
+
+  chat2data-user-service:
+    <<: *chat2data-common
+    container_name: chat2data-user-service
+    hostname: chat2data-user-service
+    environment:
+      <<: *chat2data-env
+      BIN_NAME: /home/chat2Data/UserService
+    command:
+      - --listen_port=9100
+      - --service_name=UserService
+      - --service_addr=chat2data-user-service
+
+  chat2data-notify-service:
+    <<: *chat2data-common
+    container_name: chat2data-notify-service
+    hostname: chat2data-notify-service
+    environment:
+      <<: *chat2data-env
+      BIN_NAME: /home/chat2Data/NotifyService
+    command:
+      - --listen_port=9002
+      - --service_name=NotifyService
+      - --service_addr=chat2data-notify-service
+
+  chat2data-excel-parser-service:
+    <<: *chat2data-common
+    container_name: chat2data-excel-parser-service
+    hostname: chat2data-excel-parser-service
+    environment:
+      <<: *chat2data-env
+      BIN_NAME: /home/chat2Data/ExcelParserService
+    command:
+      - --listen_port=9003
+      - --service_name=ExcelParserService
+      - --service_addr=chat2data-excel-parser-service
+
+  chat2data-file-service:
+    <<: *chat2data-common
+    container_name: chat2data-file-service
+    hostname: chat2data-file-service
+    environment:
+      <<: *chat2data-env
+      BIN_NAME: /home/chat2Data/FileService
+    command:
+      - --listen_port=9004
+      - --service_name=FileService
+      - --service_addr=chat2data-file-service
+
+  chat2data-database-service:
+    <<: *chat2data-common
+    container_name: chat2data-database-service
+    hostname: chat2data-database-service
+    environment:
+      <<: *chat2data-env
+      BIN_NAME: /home/chat2Data/DatabaseService
+    command:
+      - --listen_port=9005
+      - --service_name=DatabaseService
+      - --service_addr=chat2data-database-service
+
+  chat2data-ai-service:
+    <<: *chat2data-common
+    container_name: chat2data-ai-service
+    hostname: chat2data-ai-service
+    environment:
+      <<: *chat2data-env
+      BIN_NAME: /home/chat2Data/AIService
+    volumes:
+      - ./chat2Data.env:/home/chat2Data/chat2Data.env:ro
+      - ./data:/home/chat2Data/data
+    command:
+      - --listen_port=9006
+      - --service_name=AIService
+      - --service_addr=chat2data-ai-service
+
+  chat2data-gateway-service:
+    <<: *chat2data-common
+    container_name: chat2data-gateway-service
+    hostname: chat2data-gateway-service
+    environment:
+      <<: *chat2data-env
+      BIN_NAME: /home/chat2Data/GatewayService
+    command:
+      - --listen_host=0.0.0.0
+      - --listen_port=9000
+      - --service_name=GatewayService
+    ports:
+      - "9000:9000"
+
+networks:
+  dev-network:
+    external: true
+    name: dev-environment_dev-network
