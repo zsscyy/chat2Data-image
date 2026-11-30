@@ -72,7 +72,7 @@ dev-environment_dev-network
 首次启动 MySQL 前，把本仓库的 SQL 复制到基础环境：
 
 ```bash
-cp sql/*.sql ../bite-dev-environment/mysql/sql.d/
+cp sql/*.sql ../dev-environment/mysql/sql.d/
 ```
 
 确保 MySQL 数据目录为空，然后启动 MySQL。
@@ -80,7 +80,7 @@ cp sql/*.sql ../bite-dev-environment/mysql/sql.d/
 ### 2. 启动基础服务
 
 ```bash
-cd ../bite-dev-environment
+cd ../dev-environment
 docker compose up -d dev-mysql dev-redis dev-etcd dev-tracker dev-storage
 ```
 
