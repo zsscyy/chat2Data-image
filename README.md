@@ -50,7 +50,7 @@ FastDFS storage
 基础环境仓库：
 
 ```bash
-git clone https://gitee.com/zhibite-edu/bite-dev-environment.git
+git clone https://gitee.com/s-chengyuan/dev-environment.git
 cd bite-dev-environment
 ```
 
