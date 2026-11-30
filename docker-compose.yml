@@ -14,6 +14,20 @@ x-chat2data-env: &chat2data-env
   TARGET_CONF: /home/chat2Data/chat2Data.conf
 
 services:
+  dev-mysql:
+    image: crpi-l2mxiaa0yapq1c5e.cn-chengdu.personal.cr.aliyuncs.com/bite-dev-environment/mysql-dev:1.0
+    container_name: mysql-service
+    environment:
+      TZ: Asia/Shanghai
+      MYSQL_ROOT_PASSWORD: "123456"
+      MYSQL_DATABASE: chat2Data
+    volumes:
+      - ./mysql/sql.d:/docker-entrypoint-initdb.d:ro
+      - ./mysql/data:/var/lib/mysql
+    networks:
+      - dev-network
+    restart: unless-stopped
+
   chat2data-ollama:
     image: crpi-l2mxiaa0yapq1c5e.cn-chengdu.personal.cr.aliyuncs.com/bite-dev-environment/dev-environment:1.0
     container_name: chat2data-ollama
