@@ -1,28 +1,44 @@
-# chat2Data 閮ㄧ讲璇存槑
+# chat2Data 部署说明
 
-## 鐩綍鍐呭
+## 目录内容
 
 ```text
 chat2Data-image/
-鈹溾攢鈹€ docker-compose.yml
-鈹溾攢鈹€ chat2Data.env.example
-鈹溾攢鈹€ sql/
-鈹?  鈹溾攢鈹€ 00_createdb.sql
-鈹?  鈹溾攢鈹€ 10_userEntity.sql
-鈹?  鈹溾攢鈹€ 20_sessionEntity.sql
-鈹?  鈹溾攢鈹€ 30_fileInfoEntity.sql
-鈹?  鈹溾攢鈹€ 40_chatSessionEntity.sql
-鈹?  鈹溾攢鈹€ 50_worksheetEntity.sql
-鈹?  鈹溾攢鈹€ 60_chatSession_foreign_key.sql
-鈹?  鈹溾攢鈹€ 61_worksheet_foreign_key.sql
-鈹?  鈹斺攢鈹€ 90_rename_worksheet_table_name.sql
-鈹斺攢鈹€ README.md
+├── docker-compose.yml
+├── chat2Data.env.example
+├── chat2DataT.conf
+├── sql/
+│   ├── 00_createdb.sql
+│   ├── 10_userEntity.sql
+│   ├── 20_sessionEntity.sql
+│   ├── 30_fileInfoEntity.sql
+│   ├── 40_chatSessionEntity.sql
+│   ├── 50_worksheetEntity.sql
+│   ├── 60_chatSession_foreign_key.sql
+│   ├── 61_worksheet_foreign_key.sql
+│   └── 90_rename_worksheet_table_name.sql
+├── README.md
+└── .gitignore
 ```
 
-鏈粨搴撳彧鍖呭惈 chat2Data 涓氬姟鏈嶅姟鐨?Compose 鏂囦欢銆佹暟鎹簱鍒濆鍖栧拰鐜鍙橀噺妯℃澘銆?
-## 鍓嶇疆鏉′欢
+本仓库只包含 chat2Data 业务服务的 Compose 文件、数据库初始化和环境变量模板，不包含源码、镜像和数据库数据。
 
-鍏堝惎鍔ㄥ熀纭€鐜锛?
+## 业务镜像
+
+```text
+ghcr.io/zsscyy/chat2data-image:1.0
+```
+
+该镜像已公开，可以直接拉取：
+
+```bash
+docker pull ghcr.io/zsscyy/chat2data-image:1.0
+```
+
+## 前置条件
+
+基础环境需要提供：
+
 ```text
 MySQL
 Redis
@@ -31,35 +47,46 @@ FastDFS tracker
 FastDFS storage
 ```
 
-鍩虹鐜鍒涘缓 Docker 缃戠粶锛?
+基础环境仓库：
+
+```bash
+git clone https://gitee.com/zhibite-edu/bite-dev-environment.git
+cd bite-dev-environment
+```
+
+基础环境会创建 Docker 网络：
+
 ```text
 dev-environment_dev-network
 ```
 
-## 閮ㄧ讲姝ラ
+## 部署步骤
 
-### 1. 鍚姩鍩虹鐜
+### 1. 初始化数据库
 
-```bash
-cd bite-dev-environment
-docker compose up -d dev-mysql dev-redis dev-etcd dev-tracker dev-storage
-```
+首次启动 MySQL 前，把本仓库的 SQL 复制到基础环境：
 
-### 2. 鍒濆鍖栨暟鎹簱
-
-棣栨鍚姩 MySQL 鍓嶏紝鎶婃湰浠撳簱鐨?SQL 鏂囦欢澶嶅埗鍒板熀纭€鐜锛?
 ```bash
 cp sql/*.sql ../bite-dev-environment/mysql/sql.d/
 ```
 
-纭繚 MySQL 鏁版嵁鐩綍涓虹┖锛岀劧鍚庡惎鍔?MySQL銆?
-### 3. 鍑嗗鐜鍙橀噺
+确保 MySQL 数据目录为空，然后启动 MySQL。
+
+### 2. 启动基础服务
+
+```bash
+cd ../bite-dev-environment
+docker compose up -d dev-mysql dev-redis dev-etcd dev-tracker dev-storage
+```
+
+### 3. 准备环境变量
 
 ```bash
 cp chat2Data.env.example chat2Data.env
 ```
 
-濉啓锛?
+填写：
+
 ```text
 MYSQL_PASSWD
 REDIS_PASSWD
@@ -67,39 +94,48 @@ MAIL_PASSWORD
 deepseek_apikey
 ```
 
-### 4. 鍑嗗闀滃儚
-
-涓氬姟闀滃儚闇€瑕佷粠闀滃儚浠撳簱鑾峰彇锛屾垨鎻愬墠瀵煎叆锛?
-```bash
-docker load -i chat2data-image.tar
-```
-
-濡傛灉娌℃湁鎺ㄩ€佸埌闀滃儚浠撳簱锛岃缃細
-
-```bash
-export CHAT2DATA_IMAGE=chat2data-image:1.0
-```
-
-### 5. 鍚姩涓氬姟鏈嶅姟
+### 4. 启动业务服务
 
 ```bash
 docker compose up -d
 ```
 
-### 6. 楠岃瘉
+### 5. 验证
 
 ```bash
 docker compose ps
 curl http://127.0.0.1:9000/health
 ```
 
-娴忚鍣ㄨ闂細
+浏览器访问：
 
 ```text
-http://鏈嶅姟鍣↖P:9000/
+http://服务器IP:9000/
 ```
 
-## 璇存槑
+## 已完成的验证
 
-- `docker-compose.yml` 鍙惎鍔?7 涓笟鍔℃湇鍔★紱
-- MySQL銆丷edis銆乪tcd銆丗astDFS 鐢卞熀纭€鐜璐熻矗锛?- SQL 鏂囦欢鐢ㄤ簬澶嶅埗鍒板熀纭€鐜鐨?`mysql/sql.d`锛?- `chat2Data.env` 鍖呭惈鏁忔劅淇℃伅锛屼笉搴旀彁浜ゅ埌 Git銆?
+已在干净环境中验证：
+
+- MySQL 自动创建数据库和 5 张业务表；
+- 7 个业务服务启动成功；
+- 用户注册、登录成功；
+- DeepSeek AI 流式对话成功。
+
+## 可选：本地 Ollama
+
+当前业务 Compose 不包含 Ollama，默认只使用 DeepSeek API。
+
+如果需要本地模型，可以单独部署 Ollama，然后修改 `chat2DataT.conf` 中的：
+
+```text
+--ollama_model_name=
+--ollama_endpoint=
+```
+
+## 说明
+
+- `docker-compose.yml` 只启动 7 个业务服务；
+- MySQL、Redis、etcd、FastDFS 由基础环境负责；
+- SQL 文件用于复制到基础环境的 `mysql/sql.d`；
+- `chat2Data.env` 包含敏感信息，不应提交到 Git。
