@@ -50,8 +50,13 @@ FastDFS storage
 基础环境仓库：
 
 ```bash
+# Gitee
 git clone https://gitee.com/s-chengyuan/dev-environment.git
-cd bite-dev-environment
+
+# 或 GitHub
+git clone https://github.com/zsscyy/dev-environment.git
+
+cd dev-environment
 ```
 
 基础环境会创建 Docker 网络：
