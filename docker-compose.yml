@@ -1,7 +1,7 @@
 name: chat2data-services
 
 x-chat2data-common: &chat2data-common
-  image: ${CHAT2DATA_IMAGE:-chat2data-image:1.0}
+  image: ghcr.io/zsscyy/chat2data-image:1.0
   working_dir: /home/chat2Data
   volumes:
     - ./chat2Data.env:/home/chat2Data/chat2Data.env:ro
