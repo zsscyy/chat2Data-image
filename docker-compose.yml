@@ -5,6 +5,7 @@ x-chat2data-common: &chat2data-common
   working_dir: /home/chat2Data
   volumes:
     - ./chat2Data.env:/home/chat2Data/chat2Data.env:ro
+    - ./chat2DataT.conf:/home/chat2Data/chat2DataT.conf:ro
   networks:
     - dev-network
   restart: unless-stopped
